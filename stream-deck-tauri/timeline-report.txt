@@ -1,0 +1,52 @@
+=== FIFINE D6 Image Sequence Timeline ===
+
+PHASE 1: Initial Setup (Images 1-15)
+  All 15 buttons initialized with static images
+  Order: 0x0b→0x0f, 0x06→0x0a, 0x01→0x05
+
+PHASE 2: Animation Start (Images 16-44)
+  29 continuous animation frames for button 0x0f (spinning cube)
+
+PHASE 3: Button Press Events Interrupt Animation
+  
+  Image 45: Button 0x0c pressed
+  Images 46-47: 2 animation frames
+  Image 48: Button 0x0c released (back to normal)
+  Images 49-52: 4 animation frames
+  
+  Image 53: Button 0x0d pressed
+  Image 54: 1 animation frame
+  Image 55: Button 0x0d released
+  Images 56-72: 17 animation frames
+  
+  Image 73: Button 0x09 pressed
+  Image 74: 1 animation frame
+  Image 75: Button 0x09 released
+  Images 76-79: 4 animation frames
+  
+  Image 80: Button 0x09 pressed again
+  Images 81-82: 2 animation frames
+  Image 83: Button 0x09 released
+  Images 84-125: 42 final animation frames
+
+=== Key Findings ===
+
+1. Animation runs CONTINUOUSLY in background
+   - Button 0x0f updates every few milliseconds
+   - 103 total frames sent
+
+2. Button presses INTERRUPT the animation
+   - Press event → send new button image (pressed state)
+   - Release event → send normal state image
+   - Animation resumes immediately after
+
+3. Pattern for button presses:
+   - Button 0x0c: 2 state changes (press + release)
+   - Button 0x0d: 2 state changes (press + release)
+   - Button 0x09: 4 state changes (pressed twice!)
+
+4. The protocol supports CONCURRENT updates:
+   - Animation continues while handling button states
+   - No blocking or queuing visible
+   - Smooth interleaving of different button updates
+

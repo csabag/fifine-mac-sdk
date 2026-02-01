@@ -1,0 +1,18 @@
+    Finished `release` profile [optimized] target(s) in 0.01s
+     Running `target/release/fifine-hid-logger`
+🔍 Fifine Amploigame D6 HID Logger
+==================================
+
+📝 Logging to: fifine-hid-log-20260125-233503.txt
+
+✅ Connected to Fifine D6: Interface 0
+   Manufacturer: 
+   Product: 
+   Serial: 988F0C213555
+⚠️  Could not open interface: hidapi error: hid_open_path: failed to open IOHIDDevice from mach entry: (0xE00002C5) (iokit/common) exclusive access and device already open
+
+📡 Starting continuous monitoring...
+Press Ctrl+C to stop
+
+────────────────────────────────────────────────────────────────────────────────
+

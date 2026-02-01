@@ -1,0 +1,52 @@
+{
+  "buttons": [
+    {
+      "id": "btn-0",
+      "label": "GitHub",
+      "action_type": "url",
+      "action": "https://github.com",
+      "icon": "🐙",
+      "color": "#333333"
+    },
+    {
+      "id": "btn-1",
+      "label": "YouTube",
+      "action_type": "url",
+      "action": "https://youtube.com",
+      "icon": "📺",
+      "color": "#ff0000"
+    },
+    {
+      "id": "btn-2",
+      "label": "Twitter",
+      "action_type": "url",
+      "action": "https://twitter.com",
+      "icon": "🐦",
+      "color": "#1da1f2"
+    },
+    {
+      "id": "btn-5",
+      "label": "Terminal",
+      "action_type": "command",
+      "action": "open -a Terminal",
+      "icon": "💻",
+      "color": "#000000"
+    },
+    {
+      "id": "btn-6",
+      "label": "VS Code",
+      "action_type": "command",
+      "action": "code",
+      "icon": "📝",
+      "color": "#007acc"
+    },
+    {
+      "id": "btn-10",
+      "label": "Music",
+      "action_type": "url",
+      "action": "https://music.apple.com",
+      "icon": "🎵",
+      "color": "#fa243c"
+    }
+  ]
+}

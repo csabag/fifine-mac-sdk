@@ -1,0 +1,12 @@
+/Users/csabag/clawd/stream-deck-tauri/tools/target/release/deps/hidapi-89afe5cae9b542d3.d: /Users/csabag/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/hidapi-2.6.4/src/lib.rs /Users/csabag/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/hidapi-2.6.4/src/error.rs /Users/csabag/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/hidapi-2.6.4/src/ffi.rs /Users/csabag/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/hidapi-2.6.4/src/hidapi.rs /Users/csabag/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/hidapi-2.6.4/src/hidapi/macos.rs /Users/csabag/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/hidapi-2.6.4/src/macos.rs
+
+/Users/csabag/clawd/stream-deck-tauri/tools/target/release/deps/libhidapi-89afe5cae9b542d3.rlib: /Users/csabag/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/hidapi-2.6.4/src/lib.rs /Users/csabag/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/hidapi-2.6.4/src/error.rs /Users/csabag/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/hidapi-2.6.4/src/ffi.rs /Users/csabag/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/hidapi-2.6.4/src/hidapi.rs /Users/csabag/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/hidapi-2.6.4/src/hidapi/macos.rs /Users/csabag/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/hidapi-2.6.4/src/macos.rs
+
+/Users/csabag/clawd/stream-deck-tauri/tools/target/release/deps/libhidapi-89afe5cae9b542d3.rmeta: /Users/csabag/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/hidapi-2.6.4/src/lib.rs /Users/csabag/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/hidapi-2.6.4/src/error.rs /Users/csabag/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/hidapi-2.6.4/src/ffi.rs /Users/csabag/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/hidapi-2.6.4/src/hidapi.rs /Users/csabag/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/hidapi-2.6.4/src/hidapi/macos.rs /Users/csabag/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/hidapi-2.6.4/src/macos.rs
+
+/Users/csabag/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/hidapi-2.6.4/src/lib.rs:
+/Users/csabag/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/hidapi-2.6.4/src/error.rs:
+/Users/csabag/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/hidapi-2.6.4/src/ffi.rs:
+/Users/csabag/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/hidapi-2.6.4/src/hidapi.rs:
+/Users/csabag/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/hidapi-2.6.4/src/hidapi/macos.rs:
+/Users/csabag/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/hidapi-2.6.4/src/macos.rs:

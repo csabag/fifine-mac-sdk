@@ -1,0 +1,9 @@
+[package]
+name = "fifine-init-test"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+hidapi = "2.6"
+colored = "2"
+chrono = "0.4"

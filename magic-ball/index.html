@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Magic 8-Ball</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 600px;
+            width: 100%;
+        }
+
+        .title {
+            text-align: center;
+            color: white;
+            font-size: 2.5rem;
+            margin-bottom: 2rem;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .ball-container {
+            position: relative;
+            width: 300px;
+            height: 300px;
+            margin: 0 auto 2rem;
+        }
+
+        .ball {
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at 30% 30%, #1a1a1a, #000);
+            border-radius: 50%;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.5),
+                        inset -10px -10px 30px rgba(255,255,255,0.1);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            transition: transform 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .ball:hover {
+            transform: scale(1.05);
+        }
+
+        .ball.shaking {
+            animation: shake 0.5s ease-in-out;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: rotate(0deg); }
+            10%, 30%, 50%, 70%, 90% { transform: rotate(-5deg); }
+            20%, 40%, 60%, 80% { transform: rotate(5deg); }
+        }
+
+        .ball::before {
+            content: '8';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 8rem;
+            font-weight: bold;
+            color: white;
+            opacity: 0.3;
+            text-shadow: 0 0 20px rgba(255,255,255,0.5);
+        }
+
+        .answer-window {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 140px;
+            height: 140px;
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            box-shadow: inset 0 0 20px rgba(0,0,0,0.5);
+            z-index: 10;
+        }
+
+        .answer-text {
+            color: white;
+            font-size: 1rem;
+            text-align: center;
+            font-weight: 600;
+            opacity: 0;
+            transition: opacity 0.5s ease;
+            text-shadow: 0 0 10px rgba(255,255,255,0.5);
+        }
+
+        .answer-text.visible {
+            opacity: 1;
+        }
+
+        .question-input {
+            width: 100%;
+            padding: 1rem;
+            font-size: 1.1rem;
+            border: none;
+            border-radius: 12px;
+            background: white;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+            margin-bottom: 1rem;
+            outline: none;
+        }
+
+        .question-input::placeholder {
+            color: #999;
+        }
+
+        .ask-button {
+            width: 100%;
+            padding: 1rem;
+            font-size: 1.2rem;
+            font-weight: 600;
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .ask-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0,0,0,0.3);
+        }
+
+        .ask-button:active {
+            transform: translateY(0);
+        }
+
+        .ask-button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .probability {
+            text-align: center;
+            color: white;
+            margin-top: 1rem;
+            font-size: 0.9rem;
+            opacity: 0;
+            transition: opacity 0.5s ease;
+        }
+
+        .probability.visible {
+            opacity: 0.8;
+        }
+
+        .history {
+            margin-top: 2rem;
+            background: rgba(255,255,255,0.1);
+            border-radius: 12px;
+            padding: 1rem;
+            backdrop-filter: blur(10px);
+        }
+
+        .history h3 {
+            color: white;
+            margin-bottom: 1rem;
+            font-size: 1.2rem;
+        }
+
+        .history-item {
+            background: rgba(255,255,255,0.15);
+            padding: 0.8rem;
+            border-radius: 8px;
+            margin-bottom: 0.5rem;
+            color: white;
+        }
+
+        .history-question {
+            font-weight: 600;
+            margin-bottom: 0.3rem;
+        }
+
+        .history-answer {
+            font-size: 0.9rem;
+            opacity: 0.9;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1 class="title">🔮 AI Magic 8-Ball</h1>
+        
+        <div class="ball-container">
+            <div class="ball" id="ball">
+                <div class="answer-window">
+                    <div class="answer-text" id="answer">Ask me anything...</div>
+                </div>
+            </div>
+        </div>
+
+        <input 
+            type="text" 
+            class="question-input" 
+            id="question"
+            placeholder="Ask your question..."
+            onkeypress="if(event.key === 'Enter') askQuestion()"
+        >
+        
+        <button class="ask-button" id="askBtn" onclick="askQuestion()">
+            Ask the Magic 8-Ball
+        </button>
+
+        <div class="probability" id="probability"></div>
+
+        <div class="history" id="historyContainer" style="display: none;">
+            <h3>Recent Questions</h3>
+            <div id="history"></div>
+        </div>
+    </div>
+
+    <script>
+        const responses = {
+            certain: [
+                "It is certain",
+                "Without a doubt",
+                "Yes, definitely",
+                "You may rely on it",
+                "As I see it, yes"
+            ],
+            likely: [
+                "Most likely",
+                "Outlook good",
+                "Signs point to yes",
+                "Yes",
+                "Looks promising"
+            ],
+            uncertain: [
+                "Reply hazy, try again",
+                "Ask again later",
+                "Better not tell you now",
+                "Cannot predict now",
+                "Concentrate and ask again"
+            ],
+            unlikely: [
+                "Don't count on it",
+                "My reply is no",
+                "My sources say no",
+                "Outlook not so good",
+                "Very doubtful"
+            ],
+            impossible: [
+                "Definitely not",
+                "Absolutely not",
+                "No way",
+                "Not a chance",
+                "Impossible"
+            ]
+        };
+
+        let history = [];
+
+        async function analyzeQuestion(question) {
+            // Call our AI backend
+            try {
+                const response = await fetch('http://localhost:8765/analyze', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ question })
+                });
+                
+                if (!response.ok) {
+                    throw new Error('Failed to analyze question');
+                }
+                
+                const result = await response.json();
+                return {
+                    category: result.category,
+                    probability: result.probability,
+                    answer: result.answer,
+                    reasoning: result.reasoning
+                };
+            } catch (err) {
+                console.error('AI analysis failed:', err);
+                // Fallback to simple response
+                return { 
+                    category: 'uncertain', 
+                    probability: 50,
+                    answer: 'Cannot predict now',
+                    reasoning: 'AI service unavailable'
+                };
+            }
+        }
+
+        async function askQuestion() {
+            const questionInput = document.getElementById('question');
+            const question = questionInput.value.trim();
+            
+            if (!question) {
+                alert('Please ask a question!');
+                return;
+            }
+            
+            const ball = document.getElementById('ball');
+            const answerEl = document.getElementById('answer');
+            const probabilityEl = document.getElementById('probability');
+            const askBtn = document.getElementById('askBtn');
+            
+            // Disable button during animation
+            askBtn.disabled = true;
+            
+            // Hide previous answer
+            answerEl.classList.remove('visible');
+            probabilityEl.classList.remove('visible');
+            
+            // Shake animation
+            ball.classList.add('shaking');
+            
+            setTimeout(async () => {
+                ball.classList.remove('shaking');
+                
+                // Analyze question with real AI
+                const analysis = await analyzeQuestion(question);
+                const answer = analysis.answer;
+                
+                // Show answer
+                answerEl.textContent = answer;
+                answerEl.classList.add('visible');
+                
+                // Show probability with reasoning
+                const reasoningText = analysis.reasoning ? `\n${analysis.reasoning}` : '';
+                probabilityEl.textContent = `Confidence: ${analysis.probability}%${reasoningText}`;
+                probabilityEl.classList.add('visible');
+                
+                // Add to history
+                history.unshift({ question, answer, probability: analysis.probability });
+                if (history.length > 5) history.pop();
+                updateHistory();
+                
+                // Re-enable button
+                askBtn.disabled = false;
+                
+                // Clear input
+                questionInput.value = '';
+            }, 500);
+        }
+
+        function updateHistory() {
+            const historyContainer = document.getElementById('historyContainer');
+            const historyEl = document.getElementById('history');
+            
+            if (history.length === 0) {
+                historyContainer.style.display = 'none';
+                return;
+            }
+            
+            historyContainer.style.display = 'block';
+            historyEl.innerHTML = history.map(item => `
+                <div class="history-item">
+                    <div class="history-question">Q: ${item.question}</div>
+                    <div class="history-answer">A: ${item.answer} (${item.probability}%)</div>
+                </div>
+            `).join('');
+        }
+
+        // Click ball to ask
+        document.getElementById('ball').addEventListener('click', () => {
+            if (document.getElementById('question').value.trim()) {
+                askQuestion();
+            }
+        });
+    </script>
+</body>
+</html>

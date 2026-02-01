@@ -1,0 +1,108 @@
+[package]
+name = "fifine-tools"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+hidapi = "2.6"
+
+# Define all the test binaries
+[[bin]]
+name = "crt-connect-test"
+path = "crt-connect-test.rs"
+
+[[bin]]
+name = "crt-dual-endpoint-test"
+path = "crt-dual-endpoint-test.rs"
+
+[[bin]]
+name = "crt-simultaneous-test"
+path = "crt-simultaneous-test.rs"
+
+[[bin]]
+name = "crt-complete-test"
+path = "crt-complete-test.rs"
+
+[[bin]]
+name = "button-monitor"
+path = "button-monitor.rs"
+
+[[bin]]
+name = "monitor-usage2"
+path = "monitor-usage2.rs"
+
+[[bin]]
+name = "dual-endpoint-test"
+path = "dual-endpoint-test.rs"
+
+[[bin]]
+name = "button-capture"
+path = "button-capture.rs"
+
+[[bin]]
+name = "button-capture-alt"
+path = "button-capture-alt-interface.rs"
+
+[[bin]]
+name = "dual-monitor"
+path = "dual-monitor.rs"
+
+[[bin]]
+name = "enumerate-all-hid"
+path = "enumerate-all-hid.rs"
+
+[[bin]]
+name = "smart-init-test"
+path = "smart-init-test.rs"
+
+[[bin]]
+name = "test-init-sequences"
+path = "test-init-sequences.rs"
+
+[[bin]]
+name = "try-elgato-protocol"
+path = "try-elgato-protocol.rs"
+
+[[bin]]
+name = "try-image-init"
+path = "try-image-init.rs"
+
+[[bin]]
+name = "test-with-header"
+path = "test-with-header.rs"
+
+[[bin]]
+name = "test-trailing-nulls"
+path = "test-trailing-nulls.rs"
+
+[[bin]]
+name = "test-split-endpoints"
+path = "test-split-endpoints.rs"
+
+[[bin]]
+name = "test-dis-first"
+path = "test-dis-first.rs"
+
+[[bin]]
+name = "show-hid-details"
+path = "show-hid-details.rs"
+
+[[bin]]
+name = "test-feature-reports"
+path = "test-feature-reports.rs"
+
+[[bin]]
+name = "test-report-id-03"
+path = "test-report-id-03.rs"
+
+[[bin]]
+name = "test-dual-interface-macos"
+path = "test-dual-interface-macos.rs"
+
+[[bin]]
+name = "test-single-handle-macos"
+path = "test-single-handle-macos.rs"
+
+[[bin]]
+name = "test-nonblocking-macos"
+path = "test-nonblocking-macos.rs"

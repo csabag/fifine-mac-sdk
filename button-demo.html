@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Button Press Demo</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            max-width: 800px;
+            margin: 50px auto;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+        
+        .container {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+        
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 10px;
+        }
+        
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 40px;
+        }
+        
+        .demo-section {
+            margin-bottom: 30px;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 10px;
+        }
+        
+        .demo-section h2 {
+            margin-top: 0;
+            color: #555;
+            font-size: 18px;
+        }
+        
+        .button-group {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 15px;
+        }
+        
+        button {
+            padding: 12px 24px;
+            font-size: 16px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 600;
+        }
+        
+        .btn-primary {
+            background: #667eea;
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background: #5568d3;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+        
+        .btn-primary:active {
+            transform: translateY(0);
+        }
+        
+        .btn-success {
+            background: #48bb78;
+            color: white;
+        }
+        
+        .btn-success:hover {
+            background: #38a169;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(72, 187, 120, 0.4);
+        }
+        
+        .btn-danger {
+            background: #f56565;
+            color: white;
+        }
+        
+        .btn-danger:hover {
+            background: #e53e3e;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(245, 101, 101, 0.4);
+        }
+        
+        .btn-warning {
+            background: #ed8936;
+            color: white;
+        }
+        
+        .btn-warning:hover {
+            background: #dd6b20;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(237, 137, 54, 0.4);
+        }
+        
+        .counter-display {
+            font-size: 48px;
+            font-weight: bold;
+            text-align: center;
+            margin: 20px 0;
+            color: #667eea;
+        }
+        
+        .log {
+            background: #2d3748;
+            color: #48bb78;
+            padding: 15px;
+            border-radius: 8px;
+            font-family: 'Monaco', 'Courier New', monospace;
+            font-size: 14px;
+            max-height: 200px;
+            overflow-y: auto;
+            margin-top: 15px;
+        }
+        
+        .log-entry {
+            margin: 5px 0;
+        }
+        
+        .ripple {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            background: #667eea;
+            position: fixed;
+            pointer-events: none;
+            animation: ripple 0.6s ease-out;
+            opacity: 0;
+        }
+        
+        @keyframes ripple {
+            0% {
+                transform: scale(0);
+                opacity: 1;
+            }
+            100% {
+                transform: scale(4);
+                opacity: 0;
+            }
+        }
+        
+        .emoji-explosion {
+            position: fixed;
+            font-size: 30px;
+            pointer-events: none;
+            animation: explode 1s ease-out forwards;
+        }
+        
+        @keyframes explode {
+            0% {
+                transform: translate(0, 0) scale(0);
+                opacity: 1;
+            }
+            100% {
+                transform: translate(var(--tx), var(--ty)) scale(1);
+                opacity: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎯 Button Press Demo</h1>
+        <p class="subtitle">Click the buttons and watch the magic happen!</p>
+        
+        <div class="demo-section">
+            <h2>Counter Demo</h2>
+            <div class="counter-display" id="counter">0</div>
+            <div class="button-group" style="justify-content: center;">
+                <button class="btn-success" onclick="increment()">➕ Increment</button>
+                <button class="btn-danger" onclick="decrement()">➖ Decrement</button>
+                <button class="btn-warning" onclick="reset()">🔄 Reset</button>
+            </div>
+        </div>
+        
+        <div class="demo-section">
+            <h2>Color Buttons</h2>
+            <div class="button-group">
+                <button class="btn-primary" onclick="logPress('Primary')">Primary</button>
+                <button class="btn-success" onclick="logPress('Success')">Success</button>
+                <button class="btn-danger" onclick="logPress('Danger')">Danger</button>
+                <button class="btn-warning" onclick="logPress('Warning')">Warning</button>
+            </div>
+        </div>
+        
+        <div class="demo-section">
+            <h2>Fun Effects</h2>
+            <div class="button-group">
+                <button class="btn-primary" onclick="createRipple(event)">💧 Ripple</button>
+                <button class="btn-success" onclick="emojiExplosion(event, '🎉')">🎉 Party</button>
+                <button class="btn-danger" onclick="emojiExplosion(event, '❤️')">❤️ Love</button>
+                <button class="btn-warning" onclick="emojiExplosion(event, '⭐')">⭐ Stars</button>
+            </div>
+        </div>
+        
+        <div class="demo-section">
+            <h2>Event Log</h2>
+            <div class="log" id="log">
+                <div class="log-entry">→ Ready! Click any button...</div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        let counter = 0;
+        const logEl = document.getElementById('log');
+        const counterEl = document.getElementById('counter');
+        
+        function increment() {
+            counter++;
+            updateCounter();
+            log(`Incremented to ${counter}`);
+        }
+        
+        function decrement() {
+            counter--;
+            updateCounter();
+            log(`Decremented to ${counter}`);
+        }
+        
+        function reset() {
+            counter = 0;
+            updateCounter();
+            log('Counter reset to 0');
+        }
+        
+        function updateCounter() {
+            counterEl.textContent = counter;
+            counterEl.style.transform = 'scale(1.2)';
+            setTimeout(() => {
+                counterEl.style.transform = 'scale(1)';
+            }, 100);
+        }
+        
+        function logPress(buttonName) {
+            log(`${buttonName} button pressed`);
+        }
+        
+        function log(message) {
+            const timestamp = new Date().toLocaleTimeString();
+            const entry = document.createElement('div');
+            entry.className = 'log-entry';
+            entry.textContent = `[${timestamp}] ${message}`;
+            logEl.insertBefore(entry, logEl.firstChild);
+            
+            // Keep only last 20 entries
+            while (logEl.children.length > 20) {
+                logEl.removeChild(logEl.lastChild);
+            }
+        }
+        
+        function createRipple(event) {
+            const ripple = document.createElement('div');
+            ripple.className = 'ripple';
+            ripple.style.left = event.clientX - 50 + 'px';
+            ripple.style.top = event.clientY - 50 + 'px';
+            document.body.appendChild(ripple);
+            
+            setTimeout(() => ripple.remove(), 600);
+            log('Ripple effect triggered');
+        }
+        
+        function emojiExplosion(event, emoji) {
+            const count = 12;
+            for (let i = 0; i < count; i++) {
+                const el = document.createElement('div');
+                el.className = 'emoji-explosion';
+                el.textContent = emoji;
+                
+                const angle = (Math.PI * 2 * i) / count;
+                const distance = 100 + Math.random() * 50;
+                const tx = Math.cos(angle) * distance;
+                const ty = Math.sin(angle) * distance;
+                
+                el.style.left = event.clientX + 'px';
+                el.style.top = event.clientY + 'px';
+                el.style.setProperty('--tx', tx + 'px');
+                el.style.setProperty('--ty', ty + 'px');
+                
+                document.body.appendChild(el);
+                setTimeout(() => el.remove(), 1000);
+            }
+            log(`${emoji} explosion triggered!`);
+        }
+        
+        // Add smooth transition to counter
+        counterEl.style.transition = 'transform 0.1s ease';
+    </script>
+</body>
+</html>

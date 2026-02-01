@@ -1,0 +1,12 @@
+# LLDB script to capture IOHIDDeviceSetReport calls
+breakpoint set --name IOHIDDeviceSetReport
+breakpoint command add
+printf "=== IOHIDDeviceSetReport ===\n"
+printf "Type (arg1): %d\n", $arg2
+printf "ReportID (arg2): %d\n", $arg3
+printf "Length (arg4): %zu\n", $arg5
+memory read --size 1 --format x --count $arg5 $arg4
+continue
+DONE
+
+run
