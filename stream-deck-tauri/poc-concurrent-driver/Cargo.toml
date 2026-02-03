@@ -1,0 +1,20 @@
+[package]
+name = "fifine-concurrent-poc"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+rusb = "0.9"
+tokio = { version = "1.41", features = ["full"] }
+image = "0.25"
+anyhow = "1.0"
+log = "0.4"
+env_logger = "0.11"
+
+[[bin]]
+name = "poc_concurrent"
+path = "src/main.rs"
+
+[[bin]]
+name = "benchmark"
+path = "src/benchmark.rs"

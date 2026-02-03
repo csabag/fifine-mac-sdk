@@ -1,8 +1,0 @@
-file /Applications/fifine Control Deck.app/Contents/MacOS/fifine Control Deck
-breakpoint set --name IOHIDDeviceSetReport
-breakpoint command add
-printf "=== IOHIDDeviceSetReport ===\n"
-x/64xb $arg4
-continue
-DONE
-run

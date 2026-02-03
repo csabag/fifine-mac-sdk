@@ -1,0 +1,312 @@
+//! Animated 3D wireframe cube for Fifine D6 buttons
+//!
+//! ## Important Notes
+//!
+//! ### Button Mapping
+//! The Fifine D6 has an inverted button-to-screen layout:
+//! - Button 1 appears at bottom-left (row 3, col 1)
+//! - Button 11 appears at top-left (row 1, col 1)
+//! - Button 15 appears at top-right (row 1, col 5)
+//!
+//! ### Image Orientation
+//! All images are automatically rotated 180° in `render_frame()` to appear
+//! right-side up on the device.
+
+use image::{ImageBuffer, Rgb, RgbImage};
+use std::f32::consts::PI;
+
+const BUTTON_SIZE: u32 = 100;
+const CUBE_SIZE: f32 = 30.0;
+
+#[derive(Debug, Clone, Copy)]
+pub enum CubeColor {
+    Green,
+    Blue,
+    Yellow,
+    Red,
+}
+
+impl CubeColor {
+    pub fn to_rgb(&self) -> (u8, u8, u8) {
+        match self {
+            CubeColor::Green => (0, 255, 0),
+            CubeColor::Blue => (0, 128, 255),
+            CubeColor::Yellow => (255, 255, 0),
+            CubeColor::Red => (255, 0, 0),
+        }
+    }
+}
+
+#[derive(Debug, Clone, Copy)]
+struct Point3D {
+    x: f32,
+    y: f32,
+    z: f32,
+}
+
+impl Point3D {
+    fn new(x: f32, y: f32, z: f32) -> Self {
+        Point3D { x, y, z }
+    }
+
+    fn rotate_x(&self, angle: f32) -> Point3D {
+        let cos_a = angle.cos();
+        let sin_a = angle.sin();
+        Point3D {
+            x: self.x,
+            y: self.y * cos_a - self.z * sin_a,
+            z: self.y * sin_a + self.z * cos_a,
+        }
+    }
+
+    fn rotate_y(&self, angle: f32) -> Point3D {
+        let cos_a = angle.cos();
+        let sin_a = angle.sin();
+        Point3D {
+            x: self.x * cos_a + self.z * sin_a,
+            y: self.y,
+            z: -self.x * sin_a + self.z * cos_a,
+        }
+    }
+
+    fn rotate_z(&self, angle: f32) -> Point3D {
+        let cos_a = angle.cos();
+        let sin_a = angle.sin();
+        Point3D {
+            x: self.x * cos_a - self.y * sin_a,
+            y: self.x * sin_a + self.y * cos_a,
+            z: self.z,
+        }
+    }
+
+    fn project(&self) -> (i32, i32) {
+        // Simple perspective projection
+        let scale = 200.0 / (200.0 + self.z);
+        let x = (self.x * scale + BUTTON_SIZE as f32 / 2.0) as i32;
+        let y = (self.y * scale + BUTTON_SIZE as f32 / 2.0) as i32;
+        (x, y)
+    }
+}
+
+pub struct AnimatedCube {
+    vertices: Vec<Point3D>,
+    edges: Vec<(usize, usize)>,
+    frame: u32,
+    total_frames: u32,
+}
+
+impl AnimatedCube {
+    pub fn new(fps: u32, rotation_duration_secs: f32) -> Self {
+        let total_frames = (fps as f32 * rotation_duration_secs) as u32;
+        
+        // Define cube vertices (8 corners)
+        let s = CUBE_SIZE / 2.0;
+        let vertices = vec![
+            Point3D::new(-s, -s, -s), // 0
+            Point3D::new(s, -s, -s),  // 1
+            Point3D::new(s, s, -s),   // 2
+            Point3D::new(-s, s, -s),  // 3
+            Point3D::new(-s, -s, s),  // 4
+            Point3D::new(s, -s, s),   // 5
+            Point3D::new(s, s, s),    // 6
+            Point3D::new(-s, s, s),   // 7
+        ];
+
+        // Define edges (12 edges of a cube)
+        let edges = vec![
+            // Front face
+            (0, 1), (1, 2), (2, 3), (3, 0),
+            // Back face
+            (4, 5), (5, 6), (6, 7), (7, 4),
+            // Connecting edges
+            (0, 4), (1, 5), (2, 6), (3, 7),
+        ];
+
+        AnimatedCube {
+            vertices,
+            edges,
+            frame: 0,
+            total_frames,
+        }
+    }
+
+    pub fn next_frame(&mut self) {
+        self.frame = (self.frame + 1) % self.total_frames;
+    }
+
+    pub fn reset(&mut self) {
+        self.frame = 0;
+    }
+
+    pub fn get_frame_number(&self) -> u32 {
+        self.frame
+    }
+
+    pub fn render_frame(&self, color: CubeColor) -> Vec<u8> {
+        let mut img: RgbImage = ImageBuffer::from_pixel(
+            BUTTON_SIZE,
+            BUTTON_SIZE,
+            Rgb([0, 0, 0]) // Black background
+        );
+
+        // Calculate rotation angles based on current frame
+        let t = self.frame as f32 / self.total_frames as f32;
+        let angle_x = t * 2.0 * PI;
+        let angle_y = t * 2.0 * PI * 0.7; // Slightly different speed for more interesting rotation
+        let angle_z = t * 2.0 * PI * 0.5;
+
+        // Transform vertices
+        let transformed: Vec<Point3D> = self.vertices
+            .iter()
+            .map(|v| v.rotate_x(angle_x).rotate_y(angle_y).rotate_z(angle_z))
+            .collect();
+
+        // Project to 2D
+        let projected: Vec<(i32, i32)> = transformed
+            .iter()
+            .map(|v| v.project())
+            .collect();
+
+        // Draw edges
+        let (r, g, b) = color.to_rgb();
+        let line_color = Rgb([r, g, b]);
+
+        for &(start, end) in &self.edges {
+            let (x0, y0) = projected[start];
+            let (x1, y1) = projected[end];
+            draw_line(&mut img, x0, y0, x1, y1, line_color);
+        }
+
+        // Rotate 180° for Fifine D6 (images are displayed upside down)
+        use image::imageops;
+        img = imageops::rotate180(&img);
+
+        // Convert to JPEG
+        let mut jpeg_data = Vec::new();
+        let mut cursor = std::io::Cursor::new(&mut jpeg_data);
+        img.write_to(&mut cursor, image::ImageFormat::Jpeg).unwrap();
+
+        jpeg_data
+    }
+}
+
+// Bresenham's line algorithm
+fn draw_line(img: &mut RgbImage, x0: i32, y0: i32, x1: i32, y1: i32, color: Rgb<u8>) {
+    let dx = (x1 - x0).abs();
+    let dy = (y1 - y0).abs();
+    let sx = if x0 < x1 { 1 } else { -1 };
+    let sy = if y0 < y1 { 1 } else { -1 };
+    let mut err = dx - dy;
+    let mut x = x0;
+    let mut y = y0;
+
+    loop {
+        // Set pixel if within bounds
+        if x >= 0 && x < BUTTON_SIZE as i32 && y >= 0 && y < BUTTON_SIZE as i32 {
+            img.put_pixel(x as u32, y as u32, color);
+        }
+
+        if x == x1 && y == y1 {
+            break;
+        }
+
+        let e2 = 2 * err;
+        if e2 > -dy {
+            err -= dy;
+            x += sx;
+        }
+        if e2 < dx {
+            err += dx;
+            y += sy;
+        }
+    }
+}
+
+/// State machine for button animation
+pub struct ButtonAnimator {
+    cube: AnimatedCube,
+    current_color: CubeColor,
+    color_sequence: Vec<CubeColor>,
+    color_index: usize,
+}
+
+impl ButtonAnimator {
+    pub fn new(fps: u32) -> Self {
+        ButtonAnimator {
+            cube: AnimatedCube::new(fps, 2.0), // 2 seconds per full rotation
+            current_color: CubeColor::Green,
+            color_sequence: vec![
+                CubeColor::Green,
+                CubeColor::Blue,
+                CubeColor::Yellow,
+                CubeColor::Red,
+            ],
+            color_index: 0,
+        }
+    }
+
+    /// Call when button is pressed to cycle to next color
+    pub fn on_button_press(&mut self) {
+        self.color_index = (self.color_index + 1) % self.color_sequence.len();
+        self.current_color = self.color_sequence[self.color_index];
+    }
+
+    /// Reset to initial state
+    pub fn reset(&mut self) {
+        self.color_index = 0;
+        self.current_color = CubeColor::Green;
+        self.cube.reset();
+    }
+
+    /// Get current color
+    pub fn get_current_color(&self) -> CubeColor {
+        self.current_color
+    }
+
+    /// Generate the next animation frame
+    pub fn next_frame(&mut self) -> Vec<u8> {
+        let frame_data = self.cube.render_frame(self.current_color);
+        self.cube.next_frame();
+        frame_data
+    }
+
+    /// Generate a specific frame without advancing
+    pub fn get_current_frame(&self) -> Vec<u8> {
+        self.cube.render_frame(self.current_color)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn test_cube_rotation() {
+        let mut animator = ButtonAnimator::new(15);
+        
+        // Generate a few frames
+        for _ in 0..30 {
+            let frame = animator.next_frame();
+            assert!(!frame.is_empty());
+        }
+    }
+
+    #[test]
+    fn test_color_cycling() {
+        let mut animator = ButtonAnimator::new(15);
+        
+        assert!(matches!(animator.get_current_color(), CubeColor::Green));
+        
+        animator.on_button_press();
+        assert!(matches!(animator.get_current_color(), CubeColor::Blue));
+        
+        animator.on_button_press();
+        assert!(matches!(animator.get_current_color(), CubeColor::Yellow));
+        
+        animator.on_button_press();
+        assert!(matches!(animator.get_current_color(), CubeColor::Red));
+        
+        animator.on_button_press();
+        assert!(matches!(animator.get_current_color(), CubeColor::Green));
+    }
+}

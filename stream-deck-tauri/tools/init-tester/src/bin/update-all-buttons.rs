@@ -1,6 +1,6 @@
 use hidapi::{HidApi, HidDevice};
+use image::{DynamicImage, ImageBuffer, Rgba};
 use std::error::Error;
-use std::fs;
 use std::thread;
 use std::time::Duration;
 
@@ -21,18 +21,24 @@ const HAN_COMMAND: &[u8] = &[0x43, 0x52, 0x54, 0x00, 0x00, 0x48, 0x41, 0x4e, 0x0
 const DIS_COMMAND: &[u8] = &[0x43, 0x52, 0x54, 0x00, 0x00, 0x44, 0x49, 0x53, 0x00, 0x00];
 const STP_COMMAND: &[u8] = &[0x43, 0x52, 0x54, 0x00, 0x00, 0x53, 0x54, 0x50, 0x00, 0x00];
 
-const IMAGE_PATHS: [&str; 3] = [
-    "../../labeled-buttons/button-r1-c1.jpg",
-    "../../labeled-buttons/button-r1-c2.jpg",
-    "../../labeled-buttons/button-r1-c3.jpg",
+const PALETTE: &[(u8, u8, u8)] = &[
+    (220, 50, 50),
+    (50, 220, 50),
+    (50, 50, 220),
+    (240, 200, 60),
+    (220, 60, 220),
+    (60, 220, 220),
+    (245, 135, 40),
+    (130, 60, 240),
+    (240, 190, 200),
+    (130, 230, 80),
 ];
 
 fn main() -> Result<(), Box<dyn Error>> {
     println!("══════════════════════════════════════════════════════");
     println!("🔧 Fifine D6 – full panel image updater");
     println!("   • Uses CRT BAT/STP protocol captured from USB trace");
-    println!("   • Streams padded 512‑byte packets like the OEM app");
-    println!("   • Cycles 3 extracted 100×100 JPGs across all 15 keys");
+    println!("   • Generates numbered coordinates in-memory per button");
     println!("══════════════════════════════════════════════════════\n");
 
     let api = HidApi::new()?;
@@ -41,31 +47,14 @@ fn main() -> Result<(), Box<dyn Error>> {
 
     send_init_sequence(&control)?;
 
-    // Load 3 images once, reuse them across buttons.
-    let images: Vec<(String, Vec<u8>)> = IMAGE_PATHS
-        .iter()
-        .map(|path| {
-            let data = fs::read(path)
-                .map_err(|e| format!("Failed to read {path}: {e}"))?;
-            if data.len() > 0xffff {
-                return Err(format!(
-                    "Image {path} is {} bytes (max 65535 supported)",
-                    data.len()
-                ));
-            }
-            // Simple sanity check: make sure this looks like a JPEG
-            if !data.starts_with(&[0xff, 0xd8]) {
-                return Err(format!("{path} is not a JPEG (missing FF D8 header)"));
-            }
-            Ok((path.to_string(), data))
-        })
-        .collect::<Result<_, _>>()?;
-    println!("📦 Loaded {} images (cycling per button)\n", images.len());
-
     for (idx, button_id) in (1u8..=15).enumerate() {
-        let (name, data) = &images[idx % images.len()];
-        println!("➡️  Button {:02} ← {}", button_id, name);
-        send_button_image(&control, button_id, data)?;
+        let row = ((button_id - 1) / 5) + 1;
+        let col = ((button_id - 1) % 5) + 1;
+        let frame = idx as u32;
+        let jpeg = generate_button_image(row, col, frame)?;
+
+        println!("➡️  Button {:02} ← ({},{}) frame {}", button_id, row, col, frame);
+        send_button_image(&control, button_id, &jpeg)?;
         thread::sleep(Duration::from_millis(40));
 
         // Keep firmware happy by committing + poking heartbeat regularly
@@ -77,7 +66,7 @@ fn main() -> Result<(), Box<dyn Error>> {
         thread::sleep(Duration::from_millis(40));
     }
 
-    println!("\n🎉 All 15 slots were updated. Check the hardware!");
+    println!("\n🎉 All 15 slots were updated with generated coordinate labels.");
     Ok(())
 }
 
@@ -141,4 +130,148 @@ fn send_button_image(device: &HidDevice, button_id: u8, data: &[u8]) -> Result<(
         thread::sleep(Duration::from_millis(5));
     }
     Ok(())
+}
+
+fn generate_button_image(row: u8, col: u8, frame: u32) -> Result<Vec<u8>, Box<dyn Error>> {
+    let idx = ((row - 1) * 5 + (col - 1)) as usize;
+    let bg = PALETTE[(idx + frame as usize) % PALETTE.len()];
+
+    let mut img = ImageBuffer::from_pixel(100, 100, Rgba([bg.0, bg.1, bg.2, 255]));
+    let text = format!("{},{}", row, col);
+    draw_simple_text(&mut img, &text);
+
+    let rgb = DynamicImage::ImageRgba8(img).into_rgb8();
+    let mut out = Vec::new();
+    let mut cursor = std::io::Cursor::new(&mut out);
+    rgb.write_to(&mut cursor, image::ImageFormat::Jpeg)?;
+    Ok(out)
+}
+
+const GLYPHS: &[(char, [&str; 7])] = &[
+    (
+        '0',
+        [
+            "11111",
+            "10001",
+            "10001",
+            "10001",
+            "10001",
+            "10001",
+            "11111",
+        ],
+    ),
+    (
+        '1',
+        [
+            "00100",
+            "01100",
+            "00100",
+            "00100",
+            "00100",
+            "00100",
+            "01110",
+        ],
+    ),
+    (
+        '2',
+        [
+            "11111",
+            "00001",
+            "00001",
+            "11111",
+            "10000",
+            "10000",
+            "11111",
+        ],
+    ),
+    (
+        '3',
+        [
+            "11111",
+            "00001",
+            "00001",
+            "01111",
+            "00001",
+            "00001",
+            "11111",
+        ],
+    ),
+    (
+        '4',
+        [
+            "10001",
+            "10001",
+            "10001",
+            "11111",
+            "00001",
+            "00001",
+            "00001",
+        ],
+    ),
+    (
+        '5',
+        [
+            "11111",
+            "10000",
+            "10000",
+            "11111",
+            "00001",
+            "00001",
+            "11111",
+        ],
+    ),
+    (
+        ',',
+        [
+            "00000",
+            "00000",
+            "00000",
+            "00000",
+            "00000",
+            "00100",
+            "01100",
+        ],
+    ),
+];
+
+fn draw_simple_text(img: &mut ImageBuffer<Rgba<u8>, Vec<u8>>, text: &str) {
+    let scale = 10;
+    let glyph_w = 5;
+    let glyph_h = 7;
+    let spacing = 1;
+    let len = text.chars().count() as i32;
+    let total_width = len * (glyph_w + spacing) * scale - spacing * scale;
+    let start_x = ((100 - total_width) / 2).max(0);
+    let start_y = ((100 - glyph_h * scale) / 2).max(0);
+
+    for (i, ch) in text.chars().enumerate() {
+        if let Some(pattern) = GLYPHS.iter().find(|(c, _)| *c == ch).map(|(_, p)| p) {
+            let ox = start_x + i as i32 * (glyph_w + spacing) * scale;
+            draw_pattern(img, pattern, ox, start_y, scale);
+        }
+    }
+}
+
+fn draw_pattern(
+    img: &mut ImageBuffer<Rgba<u8>, Vec<u8>>,
+    pattern: &[&str; 7],
+    ox: i32,
+    oy: i32,
+    scale: i32,
+) {
+    for (row, line) in pattern.iter().enumerate() {
+        for (col, ch) in line.chars().enumerate() {
+            if ch == '1' {
+                for dy in 0..scale {
+                    for dx in 0..scale {
+                        let x = ox + (col as i32 * scale) + dx;
+                        let y = oy + (row as i32 * scale) + dy;
+                        if (0..100).contains(&x) && (0..100).contains(&y) {
+                            img.put_pixel(x as u32, y as u32, Rgba([255, 255, 255, 255]));
+                        }
+                    }
+                }
+            }
+        }
+    }
 }

@@ -8,6 +8,7 @@ use tauri::Manager;
 
 mod usb_detect;
 mod fifine;
+mod animated_cube;
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 struct ButtonConfig {
@@ -149,32 +150,34 @@ fn fifine_is_connected(state: tauri::State<Mutex<fifine::FifineManager>>) -> Res
 }
 
 #[tauri::command]
-fn fifine_test_read(state: tauri::State<Mutex<fifine::FifineManager>>, timeout_ms: i32) -> Result<Vec<u8>, String> {
+fn fifine_set_key_image(
+    state: tauri::State<Mutex<fifine::FifineManager>>,
+    key_index: usize,
+    image_data: Vec<u8>
+) -> Result<(), String> {
     let manager = state.lock().map_err(|_| "Lock error")?;
-    manager.test_read(timeout_ms)
+    manager.set_key_image(key_index, image_data)
 }
 
 #[tauri::command]
-fn fifine_test_write(state: tauri::State<Mutex<fifine::FifineManager>>, data: Vec<u8>) -> Result<(), String> {
+fn fifine_parse_button_event(
+    state: tauri::State<Mutex<fifine::FifineManager>>,
+    timeout_ms: i32
+) -> Result<Option<(usize, bool)>, String> {
     let manager = state.lock().map_err(|_| "Lock error")?;
-    manager.test_write(data)
-}
-
-#[tauri::command]
-fn fifine_send_ack(state: tauri::State<Mutex<fifine::FifineManager>>) -> Result<(), String> {
-    let manager = state.lock().map_err(|_| "Lock error")?;
-    manager.send_ack()
-}
-
-#[tauri::command]
-fn fifine_monitor(state: tauri::State<Mutex<fifine::FifineManager>>, timeout_ms: i32, max_reads: usize) -> Result<Vec<Vec<u8>>, String> {
-    let manager = state.lock().map_err(|_| "Lock error")?;
-    manager.monitor_continuous(timeout_ms, max_reads)
+    manager.parse_button_event(timeout_ms)
 }
 
 fn main() {
     // Initialize Fifine manager
-    let fifine_manager = Mutex::new(fifine::FifineManager::new());
+    let fifine_manager = match fifine::FifineManager::new() {
+        Ok(manager) => Mutex::new(manager),
+        Err(e) => {
+            eprintln!("Warning: Failed to initialize Fifine manager: {}", e);
+            // Create a dummy manager that will fail on connect
+            Mutex::new(fifine::FifineManager::new().unwrap())
+        }
+    };
 
     tauri::Builder::default()
         .manage(fifine_manager)
@@ -188,10 +191,8 @@ fn main() {
             fifine_connect,
             fifine_disconnect,
             fifine_is_connected,
-            fifine_test_read,
-            fifine_test_write,
-            fifine_send_ack,
-            fifine_monitor
+            fifine_set_key_image,
+            fifine_parse_button_event
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");

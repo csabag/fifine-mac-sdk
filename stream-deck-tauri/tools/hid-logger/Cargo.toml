@@ -1,9 +1,0 @@
-[package]
-name = "fifine-hid-logger"
-version = "0.1.0"
-edition = "2021"
-
-[dependencies]
-hidapi = "2.6"
-chrono = "0.4"
-colored = "2"

@@ -37,18 +37,19 @@ ASCII: V2.D6.00.002
   - 0x0002 (events) - receive button presses
 
 **Display:**
-- Button count: 15
-- Layout: 3 rows × 5 columns
-- Button IDs: 0x01 through 0x0f
-- Image format: 100×100 JPEG, quality 85
-- Color space: RGB, 3 components
-- JPEG type: JFIF 1.01, baseline, precision 8
+- Button count: 15 (3 × 5 grid)
+- Button IDs: decimal 1–15 (0x01–0x0F on the wire)
+- Image format: 100×100 JPEG, quality ~85 (upside down in storage)
+- Color space: RGB, JFIF 1.01 baseline, 8-bit precision
 
 **Protocol Version: V2**
-- Init sequence: DIS, LIG, QUCMD, LIG, CLE, BAT
-- Button command: `CRT\0\0BAT\0\0[XX][YY][ButtonID]`
+- All HID writes padded to 512 bytes
+- Init sequence: DIS → LIG → QUCMD → LIG → CLE
+- Button command: `CRT\0\0BAT\0\0[SIZE_HI][SIZE_LO][ButtonID]` (size is big-endian JPEG length)
+- Image transfer: 512-byte chunks, last chunk padded with zeros
+- Commit command: `CRT\0\0STP\0\0` after every button; send HAN + DIS keepalives every 5 buttons
 - Event format: `ACK\0\0OK\0\0[ButtonID][State]`
-- Clear command: `CRT\0\0CLE\0\0[data]`
+- Clear command: `CRT\0\0CLE\0\0[...]`
 - Brightness: `CRT\0\0LIG\0\0[level]`
 
 ## Multi-Device Support
@@ -65,16 +66,7 @@ The FIFINE app likely queries device version on connect to determine:
 
 ## Query Command Analysis
 
-The `a1 01 00 01 00 00 00 02` command appears to be:
-- **a1** - Query/Get command type
-- **01** - Version/identification request
-- Remaining bytes: parameters/padding
-
-This suggests a standardized query/response protocol that could be used to:
-- Detect device model automatically
-- Query button count
-- Query display capabilities
-- Get firmware version
+The `a1 01 00 01 00 00 00 02` transaction is a HID **Get Feature Report** (bmRequestType 0xA1, bRequest 0x01) that returns the ASCII version string (`V2.D6.00.002`). Use it to detect the model, firmware, and select the proper profile before pushing images.
 
 ## Implementation Notes
 

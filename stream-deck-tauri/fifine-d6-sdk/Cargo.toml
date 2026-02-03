@@ -1,0 +1,33 @@
+[package]
+name = "fifine-d6"
+version = "0.1.0"
+edition = "2021"
+authors = ["Fifine D6 SDK Contributors"]
+description = "Rust library for controlling the Fifine Amploigame D6 USB macro pad"
+license = "MIT"
+repository = "https://github.com/yourusername/fifine-d6-sdk"
+keywords = ["fifine", "macro-pad", "stream-deck", "hid", "usb"]
+categories = ["hardware-support", "multimedia"]
+
+[dependencies]
+hidapi = "2.4"
+image = "0.25"
+imageproc = "0.24"
+ab_glyph = "0.2"
+serde = { version = "1.0", features = ["derive"] }
+log = "0.4"
+
+[dev-dependencies]
+env_logger = "0.11"
+
+[[example]]
+name = "load_and_animate"
+path = "examples/load_and_animate.rs"
+
+[[example]]
+name = "simple_controller"
+path = "examples/simple_controller.rs"
+
+[[example]]
+name = "button_event_logger"
+path = "examples/button_event_logger.rs"

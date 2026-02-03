@@ -3,7 +3,28 @@ name = "init-tester"
 version = "0.1.0"
 edition = "2024"
 
+[[bin]]
+name = "animated_cube_demo"
+path = "src/bin/animated_cube_demo.rs"
+
+[[bin]]
+name = "animated_cube_interactive"
+path = "src/bin/animated_cube_interactive.rs"
+
+[[bin]]
+name = "complete-working-test"
+path = "src/bin/complete-working-test.rs"
+
+[[bin]]
+name = "update-all-buttons"
+path = "src/bin/update-all-buttons.rs"
+
+[[bin]]
+name = "load_extracted_images"
+path = "src/bin/load_extracted_images.rs"
+
 [dependencies]
 hidapi = "2.4"
 image = "0.25"
 ctrlc = "3.4"
+imageproc = "0.24"

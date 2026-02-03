@@ -32,6 +32,30 @@
 - **Button IDs:** 1-15 (decimal, NOT 0x01-0x0F!)
 - **Image Format:** 100×100 JPEG, quality 85
 
+### ⚠️ Critical: Button-to-Screen Mapping
+
+**The button IDs and screen positions are INVERTED!**
+
+Button ID 1 appears at screen position **bottom-left**, not top-left!
+
+```
+Screen Layout (what you see):
+┌────┬────┬────┬────┬────┐
+│ 11 │ 12 │ 13 │ 14 │ 15 │  Row 1 (top)
+├────┼────┼────┼────┼────┤
+│  6 │  7 │  8 │  9 │ 10 │  Row 2 (middle)
+├────┼────┼────┼────┼────┤
+│  1 │  2 │  3 │  4 │  5 │  Row 3 (bottom)
+└────┴────┴────┴────┴────┘
+```
+
+**Image Orientation:** All images must be rotated **180°** to appear right-side up!
+
+```rust
+use image::imageops;
+img = imageops::rotate180(&img);
+```
+
 ---
 
 ## 🚀 Initialization Sequence
@@ -236,6 +260,9 @@ Cannot open both endpoints simultaneously. Pattern:
 - ✅ Button press events detected
 - ✅ Button release events detected
 - ✅ Image updates work correctly
+- ✅ `tools/init-tester/src/bin/update-all-buttons.rs` refreshes the entire deck in one run
+- ✅ `tools/extract-button-images.py` rips the OEM 100×100 JPGs (kept upside-down the way firmware expects)
+- ✅ `tools/init-tester/src/bin/load_extracted_images.rs` replays those extracted images, animates button 15, and logs button presses/releases (lower the `fps` constant there if you need a bigger event window)
 - ✅ No FIFINE app required
 - ✅ No malformed packet warnings
 
@@ -252,7 +279,7 @@ Cannot open both endpoints simultaneously. Pattern:
 1. Create Rust library with protocol functions
 2. Wrap in Tauri command handlers
 3. Add your button action logic
-4. Design custom button images
+4. Start from the captured assets in `extracted-button-images/button_img_<row>_<col>.jpg` (or reuse `update-all-buttons.rs` to push new ones)
 5. Package and ship!
 
 ### Example Integration:

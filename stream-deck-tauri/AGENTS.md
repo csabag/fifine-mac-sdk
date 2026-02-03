@@ -33,3 +33,4 @@
 - `save_config` writes to `~/Library/Application Support/stream-deck/deck_config.json` (macOS) or the analogous Linux/Windows paths; never commit real configs.
 - Treat `execute_command` additions carefully—sanitize inputs and avoid defaulting to privileged shells.
 - USB traces and analysis logs can expose device IDs; store raw captures in ignored paths (e.g., `tools/captures/`) and document sanitized summaries in the markdown reports.
+- Fifine D6 HID Note: usage `0x0001` (CRT/BAT image pipe) and usage `0x0002` (ACK event pipe) **cannot be open simultaneously** on macOS—alternate between them (open→send frame→close, then open→read events→close) just like `load_extracted_images.rs` does, otherwise `IOHIDDevice … exclusive access` errors appear.

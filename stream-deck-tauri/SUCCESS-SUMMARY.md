@@ -11,6 +11,7 @@
 ✅ **All 15 buttons displaying images**  
 ✅ **Button press/release events working**  
 ✅ **No FIFINE app required**  
+✅ **Automated sender (`update-all-buttons.rs`) and extractor (`tools/extract-button-images.py`) checked in**  
 ✅ **Ready for production integration**
 
 ---
@@ -67,9 +68,11 @@ cd stream-deck-tauri/tools/init-tester
 ## Working Code
 
 **Main test:** `tools/init-tester/src/bin/complete-working-test.rs`  
-**Reference:** `tools/init-tester/src/bin/update-all-buttons.rs`
+**Bulk updater:** `tools/init-tester/src/bin/update-all-buttons.rs`  
+**Image extractor:** `tools/extract-button-images.py`  
+**Live demo/logger:** `tools/init-tester/src/bin/load_extracted_images.rs` (replays captured assets, animates button 15, and streams button press/release events—drop the `fps` constant there if you want a longer event window)
 
-Both are fully functional and production-ready!
+Both are fully functional and production-ready! Use the extractor to pull OEM JPGs into `extracted-button-images/` (already oriented for the hardware) and the updater to push any combination of 15 images in one go.
 
 ---
 
