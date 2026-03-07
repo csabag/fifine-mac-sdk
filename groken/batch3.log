@@ -1,0 +1,24 @@
+🧠 MEDIUM BATCH 3: Running tasks 5-6 (2 tasks, 4 steps each)
+
+
+============================================================
+TASK 1/2: group_by_length (4 steps)
+============================================================
+
+[CONTROL]
+  [control] step 1/4 — think:0w answer:354w
+  [control] step 2/4 — think:0w answer:416w
+  [control] step 3/4 — think:0w answer:363w
+  [control] step 4/4 — think:0w answer:58w
+
+[GROKKENIZE]
+  step 1: sim=0.787  17.7x compression
+    → [grouping, length, dictionary, iterate, words, list, strings, empty, edge, handle, function, input, output, keys, values, valid, mixed, duplicate, long, non-string]
+  step 2: sim=0.573  34.7x compression
+    → [Iteration, Dictionary, Grouping, Length, Key, Value, Efficiency, O(n), Readability, Handles, Simple, Space]
+  step 3: sim=0.809  36.3x compression
+    → [group, length, iterate, dictionary, append, key, list, function, words, return]
+  step 4: sim=0.793  6.4x compression
+    → [Grouping, length, words, dictionary, list, append, iterate, keys, values]
+
+[GROKKEN-A]

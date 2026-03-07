@@ -1,0 +1,26 @@
+🧠 MEDIUM BATCH 1: Running tasks 1-2 (2 tasks, 4 steps each)
+
+
+============================================================
+TASK 1/2: flatten_list (4 steps)
+============================================================
+
+[CONTROL]
+  [control] step 1/4 — think:0w answer:536w
+  [control] step 2/4 — think:0w answer:429w
+  [control] step 3/4 — think:0w answer:305w
+  [control] step 4/4 — think:0w answer:52w
+
+[GROKKENIZE]
+  step 1: sim=0.814  38.3x compression
+    → [flatten, nested list, element, list, input, output, empty, mixed types, recursion, iteration, stack, data types, order, types]
+  step 2: sim=0.849  35.8x compression
+    → [recursive approach, tree structure, nesting, traversal, readability, conciseness, deep nesting, stack overflow, overhead, flatten list, list comprehension, function call.]
+  step 3: sim=0.591  27.7x compression
+    → [Recursion, Flatten, Iterate, Nested, List, Extend, Append, Element, Sublist, Function, Return]
+  step 4: sim=0.799  5.2x compression
+    → [flatten, list, recursive, extend, append, nested, element, loop, function, list comprehension]
+
+[GROKKEN-A]
+  [grokken-A] step 1/4 — think:0w answer:533w
+  [grokken-A] step 2/4 — think:0w answer:398w

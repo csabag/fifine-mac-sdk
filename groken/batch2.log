@@ -1,0 +1,26 @@
+🧠 MEDIUM BATCH 2: Running tasks 3-4 (2 tasks, 4 steps each)
+
+
+============================================================
+TASK 1/2: rotate_list (4 steps)
+============================================================
+
+[CONTROL]
+  [control] step 1/4 — think:0w answer:698w
+  [control] step 2/4 — think:0w answer:451w
+  [control] step 3/4 — think:0w answer:337w
+  [control] step 4/4 — think:0w answer:81w
+
+[GROKKENIZE]
+  step 1: sim=0.759  53.7x compression
+    → [list rotation, input, output, edge cases, algorithm, modulo, new list, time complexity, space complexity, duplicate elements, zero k, negative k, large k.]
+  step 2: sim=0.827  41.0x compression
+    → [slicing, concatenation, readability, conciseness, efficiency, edge-cases, new-list, modulo, right-rotate, O(n), clear]
+  step 3: sim=0.820  30.6x compression
+    → [rotation, list, slice, concatenate, modulo, length, empty, newlist, remaining, last, function]
+  step 4: sim=0.750  6.8x compression
+    → [rotate, list, right, position, modulo, slicing, concatenate, new list, function, right rotation, list manipulation, indexing.]
+
+[GROKKEN-A]
+  [grokken-A] step 1/4 — think:0w answer:551w
+  [grokken-A] step 2/4 — think:0w answer:436w
