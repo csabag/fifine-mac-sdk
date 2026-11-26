@@ -3,7 +3,8 @@
 ## Project Structure & Module Organization
 - `src/` contains the React interface (`App.tsx`, `UsbDetector.tsx`, `FifineTester.tsx`) plus styles in `App.css`.
 - `src-tauri/src/` hosts the Rust backend (`main.rs`, `usb_detect`, `fifine`) that exposes Tauri commands for command execution, USB enumeration, and Fifine control.
-- `public/` carries static assets for Vite, `dist/` is generated output, and `tools/` plus the analysis docs hold reverse-engineering notes and helper scripts.
+- `tools/init-tester/` now owns every reverse-engineering binary, including the long-lived `fifine-daemon` (`cargo run --release --bin fifine-daemon`) that arbitrates HID access for macOS.
+- `public/` carries static assets for Vite, `dist/` is generated output, and the analysis docs capture the USB research trail.
 
 ## Build, Test, and Development Commands
 - `npm install` — installs React/Tauri dependencies.
@@ -34,3 +35,4 @@
 - Treat `execute_command` additions carefully—sanitize inputs and avoid defaulting to privileged shells.
 - USB traces and analysis logs can expose device IDs; store raw captures in ignored paths (e.g., `tools/captures/`) and document sanitized summaries in the markdown reports.
 - Fifine D6 HID Note: usage `0x0001` (CRT/BAT image pipe) and usage `0x0002` (ACK event pipe) **cannot be open simultaneously** on macOS—alternate between them (open→send frame→close, then open→read events→close) just like `load_extracted_images.rs` does, otherwise `IOHIDDevice … exclusive access` errors appear.
+- Prefer driving hardware via the `fifine-daemon` socket service so every script/tool shares the same serialized HID access—emit newline-delimited JSON to `/tmp/fifine-d6.sock` instead of reimplementing the protocol per binary.
